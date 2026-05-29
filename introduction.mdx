@@ -1,7 +1,7 @@
 ---
-title: "Quasar: Zero-Copy Solana Program Framework"
+title: "Quasar: Zero-Copy, no_std Solana Program Framework"
 sidebarTitle: "Introduction"
-description: "Quasar is a no_std Solana framework that pointer-casts account data directly from the SVM input buffer — zero deserialization, zero allocations, near-hand-written CU efficiency."
+description: "Quasar pointer-casts account data from the SVM input buffer — zero deserialization, zero allocations, and near-hand-written compute-unit efficiency."
 ---
 
 Quasar is a `no_std` Solana program framework built around a single principle: account data should never be copied. Instead of deserializing bytes into heap-allocated Rust structs, Quasar pointer-casts account data directly from the SVM input buffer into `#[repr(C)]` companion types — eliminating both deserialization overhead and heap allocation entirely. You write familiar attribute macros like `#[program]`, `#[account]`, and `#[derive(Accounts)]`, and the generated code compiles down to near-hand-written compute-unit efficiency. This page explains what Quasar is, why it was built, and where to find the resources you need to start using it.
@@ -54,10 +54,10 @@ Quasar is a Cargo workspace. Each crate has a focused responsibility:
 | Crate | Path | Purpose |
 |-------|------|---------|
 | `quasar-lang` | `lang/` | Account types, CPI builder, events, sysvars, error handling |
-| `quasar-derive` | `derive/` | Proc macros: `#[account]`, `#[instruction]`, `#[program]`, `#[event]`, `#[error]` |
+| `quasar-derive` | `derive/` | Proc macros: `#[account]`, `#[instruction]`, `#[program]`, `#[event]`, `#[error_code]`, `#[derive(Seeds)]`, `emit_cpi!`, `#[derive(QuasarSerialize)]` |
 | `quasar-spl` | `spl/` | SPL Token and Token-2022 CPI helpers and zero-copy account types |
 | `quasar-profile` | `profile/` | Static CU profiler with flamegraph output |
-| `cli` | `cli/` | The `quasar` CLI — `init`, `build`, `test`, `deploy`, `profile`, `dump` |
+| `cli` | `cli/` | The `quasar` CLI — `init`, `add`, `build`, `test`, `deploy`, `clean`, `config`, `idl`, `client`, `lint`, `profile`, `dump`, `keys`, `completions` |
 
 Most programs only need `quasar-lang` (the runtime) and `quasar-derive` (the macros). Add `quasar-spl` if your program interacts with SPL tokens.
 
@@ -83,6 +83,6 @@ Quasar's use of `unsafe` is deliberately narrow and mechanically verified:
     Explore the full account type system: `Account<T>`, `Signer`, `UncheckedAccount`, `Program<T>`, and more.
   </Card>
   <Card title="CLI Reference" icon="terminal" href="/cli/overview">
-    Complete reference for every `quasar` CLI command: `init`, `build`, `test`, `deploy`, `profile`, and `dump`.
+    Complete reference for every `quasar` CLI command: `init`, `add`, `build`, `test`, `deploy`, `clean`, `config`, `idl`, `client`, `lint`, `profile`, `dump`, `keys`, and `completions`.
   </Card>
 </CardGroup>

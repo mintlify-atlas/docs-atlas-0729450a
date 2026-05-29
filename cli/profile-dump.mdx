@@ -1,7 +1,7 @@
 ---
 title: "CU Profiling and sBPF Disassembly with the Quasar CLI"
 sidebarTitle: "Profile & Dump"
-description: "quasar profile measures per-function compute unit cost and generates a flamegraph. quasar dump disassembles sBPF instructions, optionally interleaved with Rust source."
+description: "quasar profile measures per-function compute unit cost. quasar dump disassembles sBPF instructions, optionally interleaved with Rust source lines."
 ---
 
 Quasar provides two commands for inspecting the low-level behavior of your compiled program binary: `quasar profile` measures how many compute units (CUs) each function consumes and visualizes the results as a flamegraph, and `quasar dump` disassembles the sBPF bytecode for inspection or debugging. Both commands work against the `.so` binary in `target/deploy/` by default, and both support auto-detection so you rarely need to pass a path explicitly.

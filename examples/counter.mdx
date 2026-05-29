@@ -200,5 +200,5 @@ pub fn initialize(ctx: Ctx<Initialize>) -> Result<(), ProgramError> {
 </Steps>
 
 <Note>
-All discriminator values — both for accounts (`#[account(discriminator = N)]`) and instructions (`#[instruction(discriminator = N)]`) — must be non-zero. Quasar reserves the zero byte to detect uninitialised accounts and will emit a compile error if you attempt to use `0` as an account discriminator.
+Account discriminators must never be all-zero. Quasar rejects `#[account(discriminator = 0)]` at compile time because an all-zero discriminator is indistinguishable from uninitialised account data. Instruction discriminators have a narrower restriction: single-byte `#[instruction(discriminator = 0)]` is explicitly allowed (the README example above uses it), and only multi-byte all-zero instruction discriminators are banned.
 </Note>

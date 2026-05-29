@@ -14,10 +14,10 @@ Before the `#[program]` module, call `declare_id!` to register your program's on
 declare_id!("22222222222222222222222222222222222222222222");
 ```
 
-For programs that reference an external crate's program ID, use `declare_program!`:
+For programs that generate a typed CPI module from an IDL, use `declare_program!`:
 
 ```rust
-declare_program!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+declare_program!(token, "path/to/token.json");
 ```
 
 ## The `#[program]` Module

@@ -56,8 +56,8 @@ Usage:
 
 ```rust
 let mut cpi = CpiDynamic::<8, 64>::new(&target_program_id);
-cpi.push_account(InstructionAccount::writable(account.address()), account)?;
-cpi.set_data(&instruction_data);
+cpi.push_account(account, /*is_signer=*/false, /*is_writable=*/true)?;
+cpi.set_data(&instruction_data)?;
 cpi.invoke()?;
 ```
 
@@ -195,7 +195,7 @@ let amount: u64 = ret.decode::<u64>()?;
 let result: SwapResult = ret.decode::<SwapResult>()?;
 ```
 
-`CpiReturn::decode<T>` checks that `ret.program_id()` matches the invoked program and that the data length equals `size_of::<T::Zc>()`.
+`invoke_with_return()` verifies that `ret.program_id()` matches the invoked program before returning. `CpiReturn::decode<T>` then checks that the data length equals `size_of::<T::Zc>()`.
 
 ## `invoke_raw` — Direct Syscall
 

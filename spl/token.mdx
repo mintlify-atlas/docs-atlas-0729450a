@@ -1,7 +1,7 @@
 ---
 title: "SPL Token Account Types and CPI Operations"
 sidebarTitle: "SPL Token"
-description: "Use Mint and Token account wrappers from quasar-spl to read token balances and mint supply with zero-copy access, and invoke transfer, mint_to, burn, and close CPIs."
+description: "Use Mint and Token zero-copy wrappers from quasar-spl to read balances and supply, then invoke transfer, mint_to, burn, approve, and close CPIs."
 ---
 
 `quasar-spl` gives you direct, zero-copy access to SPL Token mint and token account data and a clean CPI layer for every standard SPL Token instruction. All reads happen in-place against the account's raw data buffer — no deserialization, no heap allocation. CPI calls are built as stack-allocated `CpiCall` values and dispatched with `.invoke()` or `.invoke_signed()`.

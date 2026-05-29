@@ -1,10 +1,10 @@
 ---
 title: "Account<T>: Zero-Copy Program Account Wrapper"
 sidebarTitle: "Account"
-description: "Account<T> is Quasar's primary account wrapper for program-owned data accounts. It validates owner, discriminator, and data length, then dereferences zero-copy to T's Zc companion."
+description: "Account<T> is Quasar's primary account wrapper for program-owned data accounts. It validates owner, discriminator, and data length, then provides zero-copy access by dereferencing directly to T."
 ---
 
-`Account<T>` is the standard way to declare a typed, program-owned data account in a Quasar instruction. During account parsing, Quasar validates that the account is owned by `T::OWNER`, that its data begins with `T::DISCRIMINATOR`, and that its data length is at least `T::SPACE`. Once all checks pass, the wrapper pointer-casts the raw `AccountView` directly into `T`'s zero-copy companion type — no heap allocation, no deserialization.
+`Account<T>` is the standard way to declare a typed, program-owned data account in a Quasar instruction. During account parsing, Quasar validates that the account is owned by `T::OWNER`, that its data begins with `T::DISCRIMINATOR`, and that its data length is at least `T::SPACE`. Once all checks pass, the wrapper is available as `Account<T>`, which is `#[repr(transparent)]` over `T` — no heap allocation, no deserialization.
 
 ## What Account&lt;T&gt; Validates
 
@@ -14,7 +14,7 @@ When Quasar's `#[derive(Accounts)]` macro parses an `Account<T>` field, it perfo
 2. **Discriminator check** — the first bytes of account data must equal `T::DISCRIMINATOR`. Returns `ProgramError::InvalidAccountData` if missing.
 3. **Data length check** — account data must be at least `T::SPACE` bytes. Returns `ProgramError::AccountDataTooSmall` if too short.
 
-These checks happen at parse time, before any handler code runs. The validated pointer is then reinterpreted as `Account<T>` via a `#[repr(transparent)]` cast over `AccountView`.
+These checks happen at parse time, before any handler code runs. The validated pointer is then reinterpreted as `Account<T>` via a `#[repr(transparent)]` cast over `T`.
 
 ## Zero-Copy Deref
 
@@ -119,7 +119,7 @@ The `#[account(...)]` attribute on a field in `#[derive(Accounts)]` accepts seve
     Marks the account as writable. Required for any handler that modifies account data or lamports.
   </Accordion>
   <Accordion title="#[account(has_one(field))]">
-    Validates that `account.field == field_account.address()`. Quasar compares the stored `Address` inside the account data against the address of the named account in the same struct. Returns `ProgramError::ConstraintHasOne` if the addresses do not match.
+    Validates that `account.field == field_account.address()`. Quasar compares the stored `Address` inside the account data against the address of the named account in the same struct. Returns `QuasarError::HasOneMismatch` if the addresses do not match.
 
     ```rust
     #[account(mut, has_one(maker), close(dest = taker))]
@@ -148,6 +148,14 @@ The `#[account(...)]` attribute on a field in `#[derive(Accounts)]` accepts seve
   </Accordion>
   <Accordion title="#[account(init, payer = field)]">
     Creates a new account via system program CPI, writes the discriminator, and returns an initialized `Account<T>`. Requires the account to be uninitialized (owned by System program).
+  </Accordion>
+  <Accordion title="#[account(init(idempotent), payer = field)]">
+    Like `init`, but skips account creation if the account already exists and is initialized. Useful for token accounts or other accounts that may be created by an earlier instruction in the same transaction or a prior transaction.
+
+    ```rust
+    #[account(init(idempotent), payer = maker, token(mint = mint_b, authority = maker, token_program = token_program))]
+    pub maker_ta_b: Account<Token>,
+    ```
   </Accordion>
 </AccordionGroup>
 

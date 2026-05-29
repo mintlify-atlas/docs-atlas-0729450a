@@ -111,7 +111,7 @@ This generates an `Escrow::seeds(maker: &Address) -> impl SeedSpec` method used 
 pub escrow: Account<Escrow>,
 ```
 
-When the struct contains a `bump: u8` field, `Discriminator::BUMP_OFFSET` is automatically set so that PDA verification reads the bump from account data (~544 CU) instead of re-deriving it (~1,500 CU).
+When the struct contains a `bump: u8` field, `Discriminator::BUMP_OFFSET` is automatically set so that PDA verification reads the bump from account data (~200 CU) instead of re-deriving it (~544 CU).
 
 ## `set_inner` for Account Initialization
 

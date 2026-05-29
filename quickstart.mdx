@@ -1,7 +1,7 @@
 ---
-title: "Get Started with Quasar"
+title: "Quickstart: Build Your First Quasar Solana Program"
 sidebarTitle: "Quickstart"
-description: "Scaffold, build, test, and deploy your first Quasar Solana program in under 5 minutes using the quasar CLI."
+description: "Install the Quasar CLI, scaffold a zero-copy Solana program, run the test suite, and deploy to devnet — everything in under five minutes."
 ---
 
 Quasar ships with a full-featured CLI that handles everything from project scaffolding to deployment. This guide walks you through installing the CLI, generating a new project, writing a simple counter program, running tests, and deploying — all without leaving your terminal. By the end you will have a working on-chain Solana program built with Quasar's zero-copy account model.
@@ -238,6 +238,20 @@ quasar dump --function increment
 # Remove build artifacts
 quasar clean
 quasar clean --all   # also runs cargo clean
+
+# Manage and inspect global CLI settings
+quasar config list
+quasar config get defaults.toolchain
+quasar config set defaults.toolchain solana
+
+# Audit the program surface for upgrade-safety issues
+quasar lint
+quasar lint --strict          # treat warnings as failures
+quasar lint --update-lock     # write current surface to quasar.lock.json
+
+# Generate shell completions (bash, zsh, fish, etc.)
+quasar completions bash >> ~/.bashrc
+quasar completions zsh  >> ~/.zshrc
 ```
 
 ## What's Next

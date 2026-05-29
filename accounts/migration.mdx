@@ -127,7 +127,7 @@ pub fn migrate(
 
 ## Declaring Migration in an Accounts Struct
 
-The field should be `&'info mut Migration<From, To>` — it must be writable because the migration rewrites the account data:
+Declare the migration field as a plain owned `Migration<From, To>` value in your accounts struct. The handler mutably borrows the field through `&mut self` when calling `.migrate()`:
 
 ```rust
 use quasar_lang::prelude::*;
@@ -138,7 +138,6 @@ pub struct MigrateConfig {
     pub payer: Signer,
     pub system_program: Program<SystemProgram>,
 
-    // Must add #[account(mut)] — migration needs write access
     #[account(constraints(config.authority == *authority.address()))]
     pub config: Migration<ConfigV1, ConfigV2>,
 
@@ -228,7 +227,7 @@ The compile-time `_DISC_NEQ` assertion ensures that `From::DISCRIMINATOR` and `T
 - **Shrinking** (`To::SPACE < From::SPACE`): returns `current_lamports - rent_exempt(To::SPACE)` to `payer`
 - **Same size** (`To::SPACE == From::SPACE`): no lamport change
 
-Rent is fetched via syscall if not explicitly provided. If your instruction also declares `Sysvar<Rent>`, Quasar will use it directly to avoid the extra syscall.
+Rent is always fetched via syscall by `migrate()`. The `migrate()` method passes `None` to `realloc_account`, which triggers a syscall to read the current rent parameters. There is no API to provide a pre-loaded `Sysvar<Rent>` to `migrate()`.
 
 <Info>
   `Migration<From, To>` requires that `From` and `To` have the same owner program. This is enforced at compile time. Cross-program account migration (changing the owner) is not supported through this wrapper — use a manual CPI to the system program's `assign` instruction instead.

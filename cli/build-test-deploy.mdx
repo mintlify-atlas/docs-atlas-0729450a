@@ -1,7 +1,7 @@
 ---
 title: "Building, Testing, and Deploying with the Quasar CLI"
 sidebarTitle: "Build, Test, Deploy"
-description: "Use quasar build to compile your program, quasar test to run the test suite, and quasar deploy to publish to devnet or mainnet. All support watch mode and feature flags."
+description: "Build, test, and deploy Quasar programs with quasar build, quasar test, and quasar deploy. All three commands support watch mode and Cargo feature flags."
 ---
 
 The core development loop for a Quasar program revolves around three commands: `quasar build` compiles your Rust source to a Solana BPF `.so` binary, `quasar test` runs your Rust or TypeScript test suite against that binary, and `quasar deploy` uploads it to a cluster. All three commands read from `Quasar.toml` in the current directory, so they must be run from the project root.

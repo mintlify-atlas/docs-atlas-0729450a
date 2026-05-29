@@ -1,7 +1,7 @@
 ---
-title: "Core Concepts Behind Quasar's Zero-Copy Model"
+title: "Core Concepts: Quasar's Zero-Copy Solana Architecture"
 sidebarTitle: "Concepts"
-description: "Understand how Quasar eliminates deserialization overhead using pointer casts, repr(C) layouts, and the SVM input buffer format."
+description: "Understand how Quasar eliminates deserialization using pointer casts, repr(C) layouts, discriminators, and the SVM input buffer format."
 ---
 
 Quasar's performance guarantees are not magic — they follow directly from the way the Solana Virtual Machine serializes data and from deliberate design choices in how Quasar reads that data back. This page explains the SVM input buffer format, how Quasar turns raw bytes into typed Rust references without copying, what discriminators are and how they differ from Anchor's approach, how the alignment-1 guarantee makes pointer casts sound, the account validation pipeline, how PDA bumps are cached for cheap verification, the `no_std` constraint, and what all of this means for your program's compute-unit budget.

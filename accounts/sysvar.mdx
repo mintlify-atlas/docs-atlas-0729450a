@@ -1,7 +1,7 @@
 ---
 title: "Sysvar<T>: Solana Sysvar Account Wrapper"
 sidebarTitle: "Sysvar"
-description: "Sysvar<T> gives zero-copy access to Solana sysvar accounts. Quasar supports Rent and Clock, with direct field access to lamports_per_byte_year, unix_timestamp, and slot."
+description: "Sysvar<T> gives zero-copy access to Solana sysvar accounts. Quasar supports Rent and Clock, with direct field access to lamports_per_byte, unix_timestamp, and slot."
 ---
 
 Sysvars are special Solana accounts that the runtime continuously updates with cluster-level information such as the current slot, epoch, rent rates, and timestamps. `Sysvar<T>` is Quasar's zero-copy wrapper for these accounts. During account parsing it validates that the account address matches the canonical sysvar address (`T::ID`), then provides a `Deref<Target = T>` that casts directly into the sysvar account data — no heap allocation, no deserialization.
@@ -44,7 +44,7 @@ The `Rent` sysvar provides the network's current rent parameters. These are used
 ```rust
 #[repr(C)]
 pub struct Rent {
-    /// Rental rate in lamports per byte per epoch.
+    /// Rental rate in lamports per byte.
     lamports_per_byte: PodU64,
 
     /// Exemption threshold (stored as f64 le-bytes; compare against
@@ -187,7 +187,7 @@ pub struct CreateTimedVault {
     When calling `account.realloc(new_space, payer, Some(&*ctx.accounts.rent))`, pass the `Rent` sysvar explicitly. If you pass `None`, Quasar will fetch it via a syscall instead.
   </Step>
   <Step title="Migration">
-    `Migration<From, To>::migrate(&payer, data)` calls `realloc_account` internally, which fetches rent via syscall when no sysvar is provided. If your migration instruction declares `rent`, Quasar can pass it in directly to avoid the syscall.
+    `Migration<From, To>::migrate(&payer, data)` always fetches rent via syscall internally. Declaring `rent: Sysvar<Rent>` in a migration instruction is not required for the migrate call itself; it is only needed if your handler also performs additional account operations that require explicit rent access.
   </Step>
 </Steps>
 

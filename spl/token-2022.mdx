@@ -1,7 +1,7 @@
 ---
-title: "SPL Token-2022 Support in Quasar"
+title: "SPL Token-2022 Account Types and Interface Support"
 sidebarTitle: "Token-2022"
-description: "quasar-spl supports SPL Token-2022 (token extensions) with the same Mint and Token zero-copy wrappers, Interface<T> for multi-program accounts, and Token2022Program marker."
+description: "quasar-spl supports Token-2022 via Token2022/Mint2022 zero-copy wrappers and Interface<TokenInterface> so one instruction accepts either token program."
 ---
 
 Token-2022 (also called Token Extensions) is Solana's successor to the original SPL Token program. It lives at a different program address and adds optional extension data after the standard mint and token account layouts. `quasar-spl` supports Token-2022 with dedicated account wrappers (`Token2022`, `Mint2022`), a shared zero-copy data layout for the base fields, and a unified `Interface<TokenInterface>` wrapper that accepts either program at runtime.
@@ -302,7 +302,7 @@ If you are upgrading an existing program to support Token-2022 while keeping bac
     Replace `Account<Token>` with `InterfaceAccount<Token>` and `Account<Mint>` with `InterfaceAccount<Mint>` in your accounts struct. Both still dereference to the same `TokenDataZc` / `MintDataZc` zero-copy view.
   </Step>
 
-  <Step title="Change the program marker to Interface<TokenInterface>">
+  <Step title="Change the program marker to Interface&lt;TokenInterface&gt;">
     Replace `Program<TokenProgram>` with `Interface<TokenInterface>`. All `TokenCpi` method calls remain identical — no changes to your handler logic.
   </Step>
 

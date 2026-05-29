@@ -15,7 +15,7 @@ PDA = sha256(seed₀ || seed₁ || … || bump || program_id || "ProgramDerivedA
      where the result is off the Ed25519 curve
 ```
 
-Storing the bump in your account data avoids re-deriving it on every instruction. Subsequent calls can call `verify_program_address` (~544 CU) which only hashes once and checks the result against the known address, rather than iterating.
+Storing the bump in your account data avoids re-deriving it on every instruction. Subsequent calls can call `verify_program_address` (~200 CU) which only hashes once and checks the result against the known address, rather than iterating.
 
 ## Declaring Seeds with `#[seeds]`
 
@@ -42,12 +42,12 @@ The generated `Escrow::seeds(maker: &Address)` function returns a seed spec that
 
 ### `BUMP_OFFSET` Fast Path
 
-When the account struct contains a field named `bump: u8`, `Discriminator::BUMP_OFFSET` is automatically set to its byte offset within the account data. This lets `verify_program_address` (~544 CU) be used instead of `based_try_find_program_address` (~1,500 CU) when parsing already-existing accounts:
+When the account struct contains a field named `bump: u8`, `Discriminator::BUMP_OFFSET` is automatically set to its byte offset within the account data. This lets `verify_program_address` (~200 CU) be used instead of `based_try_find_program_address` (~544 CU) when parsing already-existing accounts:
 
 ```
-verify_program_address cost ≈  544 CU  (one sha256 + equality check)
-based_try_find_program_address ≈ 1,500 CU  (iterating sha256 + curve checks)
-find_bump_for_address          ≈ 544 CU  (iterating sha256 + keys_eq ~10 CU)
+verify_program_address         ≈  200 CU  (one sha256 + equality check)
+based_try_find_program_address ≈  544 CU  (iterating sha256 + curve checks, per attempt)
+find_bump_for_address          ≈  544 CU  (iterating sha256 + keys_eq ~10 CU, per attempt)
 ```
 
 ## The `address =` Constraint
@@ -73,7 +73,7 @@ Quasar exposes three functions in `quasar_lang::pda` for working with PDAs direc
 
 <CardGroup cols={2}>
   <Card title="verify_program_address" icon="check">
-    Verify that `expected` equals `sha256(seeds || program_id || "ProgramDerivedAddress")`. Seeds must already include the bump byte. ~544 CU. Use when you have the bump stored.
+    Verify that `expected` equals `sha256(seeds || program_id || "ProgramDerivedAddress")`. Seeds must already include the bump byte. ~200 CU. Use when you have the bump stored.
   </Card>
   <Card title="based_try_find_program_address" icon="magnifying-glass">
     Iterate bump values 255→0, hashing each time and checking off-curve with `sol_curve_validate_point`. Returns `(Address, bump)`. ~544 CU for bump=255. Use for `init` paths.

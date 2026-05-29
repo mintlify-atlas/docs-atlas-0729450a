@@ -135,10 +135,10 @@ impl EventAuthority {
 
 When `emit_cpi!` runs, it signs the self-CPI with seeds `[b"__event_authority", &[BUMP]]`. The `__handle_event` dispatch arm validates:
 
-1. Exactly one account was passed
-2. That account is a signer
+1. At least one account was passed
+2. The first account is a signer
 3. Its address matches the `__event_authority` PDA
-4. The instruction data starts with `0xFF` (the event CPI marker)
+4. The instruction data is more than 1 byte (the `0xFF` CPI marker plus payload)
 
 Then it calls `sol_log_data` with the remaining bytes (discriminator + event data).
 

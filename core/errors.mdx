@@ -15,13 +15,13 @@ use quasar_lang::prelude::*;
 
 #[error_code]
 pub enum MyError {
-    Unauthorized,       // → ProgramError::Custom(6000)
-    InvalidAmount,      // → ProgramError::Custom(6001)
-    Overflow,           // → ProgramError::Custom(6002)
+    Unauthorized = 6000,   // → ProgramError::Custom(6000)
+    InvalidAmount,         // → ProgramError::Custom(6001)
+    Overflow,              // → ProgramError::Custom(6002)
 }
 ```
 
-You can set an explicit starting value:
+The conventional starting value is 6000 (Anchor-compatible). Without an explicit discriminant the macro starts at 0, so always set it explicitly on the first variant:
 
 ```rust
 #[error_code]
@@ -68,10 +68,10 @@ All three macros expand to an `if !condition { return Err(error.into()); }` expr
 |---------|------|--------------|
 | `AccountNotInitialized` | 3000 | Account data is all zeros (discriminator check fails before any field access) |
 | `AccountAlreadyInitialized` | 3001 | `#[account(init)]` on an account already owned by the program |
-| `InvalidPda` | 3002 | `verify_canonical_program_address` succeeds but address doesn't match |
+| `InvalidPda` | 3002 | PDA derivation does not match the expected address |
 | `InvalidSeeds` | 3003 | Seeds produce an on-curve point (not a valid PDA) or seed count exceeds 16 |
-| `ConstraintViolation` | 3004 | `#[account(constraint = ...)]` expression evaluated to false |
-| `HasOneMismatch` | 3005 | `#[account(has_one = ...)]` field doesn't match the other account's address |
+| `ConstraintViolation` | 3004 | `#[account(constraints(...))]` expression evaluated to false |
+| `HasOneMismatch` | 3005 | `#[account(has_one(...))]` field doesn't match the other account's address |
 | `InvalidDiscriminator` | 3006 | Account discriminator bytes don't match the expected value for the type |
 | `InsufficientSpace` | 3007 | Account data is too short for the declared `Space` |
 | `AccountNotRentExempt` | 3008 | Lamport balance is below the rent-exemption minimum |
@@ -116,7 +116,7 @@ Solana's built-in `ProgramError` variants (not `Custom`) occupy codes 0–29. Qu
     User-defined `#[error_code]` variants — program-specific business logic errors
   </Card>
   <Card title="Convention" icon="book">
-    Start your `#[error_code]` enum at the default offset. Do not overlap with the 3000–5999 range reserved for Quasar.
+    Start your `#[error_code]` enum at 6000 explicitly. Do not overlap with the 3000–5999 range reserved for Quasar.
   </Card>
 </CardGroup>
 
@@ -131,7 +131,7 @@ use quasar_lang::prelude::*;
 #[error_code]
 pub enum EscrowError {
     /// The offered amount is zero.
-    ZeroDeposit,
+    ZeroDeposit = 6000,
     /// The requested receive amount is zero.
     ZeroReceive,
     /// The maker's token account has insufficient balance.

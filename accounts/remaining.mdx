@@ -162,7 +162,7 @@ Remaining accounts may include duplicate entries — entries that point back to 
 - **`RemainingAccounts::iter()`**: builds a cache of yielded views as it walks; duplicate resolution is O(1) by index lookup into the declared slice or the cache.
 - **`RemainingAccounts::get(index)`**: performs a linear walk to resolve the entry at `index`; duplicates are followed via up to 2-hop chain resolution.
 
-For `Remaining<T, N>`, duplicates are **rejected by default** (`REJECT_DUPLICATES = true`). Only `Signer` and `UncheckedAccount` allow duplicates:
+For `Remaining<T, N>`, duplicates are **rejected by default** (`REJECT_DUPLICATES = true`). Only `Signer` sets `REJECT_DUPLICATES = false`, allowing it to appear in both the declared accounts and the remaining accounts without triggering a duplicate error:
 
 ```rust
 // Signer allows duplicates (a signer may appear in both declared and remaining)
@@ -171,7 +171,7 @@ impl<'input> RemainingItem<'input> for Signer {
     // ...
 }
 
-// All others default to true
+// All others default to true (including UncheckedAccount, Account<T>, etc.)
 // impl RemainingItem for Account<T> { const REJECT_DUPLICATES: bool = true; ... }
 ```
 

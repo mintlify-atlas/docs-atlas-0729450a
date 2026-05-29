@@ -251,6 +251,14 @@ impl Take {
             .close_account(&self.vault_ta_a, &self.taker, &self.escrow)
             .invoke_signed(&seeds)
     }
+
+    #[inline(always)]
+    pub fn emit_event(&self) -> Result<(), ProgramError> {
+        emit!(TakeEvent {
+            escrow: *self.escrow.address(),
+        });
+        Ok(())
+    }
 }
 ```
 

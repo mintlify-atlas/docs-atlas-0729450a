@@ -27,7 +27,7 @@ The accounts struct carries every account the handler needs. Annotate it with `#
 ```rust
 #[derive(Accounts)]
 pub struct Increment<'info> {
-    #[account(has_one = authority)]
+    #[account(has_one(authority))]
     pub counter: &'info mut Account<Counter>,
     pub authority: &'info Signer,
 }
@@ -89,7 +89,7 @@ Constraint attributes are placed on individual fields inside the `#[derive(Accou
     pub escrow: Account<Escrow>,
     ```
   </Accordion>
-  <Accordion title="constraint — arbitrary expression">
+  <Accordion title="constraints — arbitrary expression">
     Evaluate a boolean expression and return `ConstraintViolation` if it is false:
 
     ```rust
@@ -280,7 +280,7 @@ pub struct SwapParams {
 
     #[derive(Accounts)]
     pub struct Increment<'info> {
-        #[account(has_one = authority)]
+        #[account(has_one(authority))]
         pub counter: &'info mut Account<Counter>,
         pub authority: &'info Signer,
     }

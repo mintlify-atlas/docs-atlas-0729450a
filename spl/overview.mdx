@@ -1,7 +1,7 @@
 ---
 title: "quasar-spl: SPL Token Integration for Quasar Programs"
 sidebarTitle: "Overview"
-description: "quasar-spl provides zero-copy SPL Token and Token-2022 account types and CPI builders for Quasar programs, including Mint, Token, and associated token account support."
+description: "quasar-spl provides zero-copy SPL Token and Token-2022 account types and CPI builders for Quasar programs — Mint, Token, and ATA support included."
 ---
 
 `quasar-spl` is the SPL Token companion crate for Quasar programs. It ships zero-copy account wrappers for `Mint` and `Token` accounts, a unified `TokenCpi` trait that works with both SPL Token and Token-2022, and a declarative `#[account(init)]` system that generates the correct CPI calls to create mints, token accounts, and associated token accounts without any heap allocation.

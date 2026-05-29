@@ -184,8 +184,8 @@ This lets you pass a signer as both a declared account and a remaining account w
   <Card title="Signer" icon="key">
     Validates only `is_signer`. Owner, data, and address are unchecked. Use when any signing account is acceptable.
   </Card>
-  <Card title="SystemAccount (UncheckedAccount + owner check)" icon="circle-dot">
-    Validates that the account is owned by the System program (`11111...`). Does **not** validate `is_signer`. Use for wallets and SOL accounts without requiring them to sign.
+  <Card title="SystemAccount" icon="circle-dot">
+    A dedicated account type that validates the account is owned by the System program (`11111...`). Does **not** validate `is_signer`. Use for wallets and SOL accounts without requiring them to sign.
   </Card>
 </CardGroup>
 
