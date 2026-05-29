@@ -1,47 +1,252 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Quasar"
+sidebarTitle: "Quickstart"
+description: "Scaffold, build, test, and deploy your first Quasar Solana program in under 5 minutes using the quasar CLI."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+Quasar ships with a full-featured CLI that handles everything from project scaffolding to deployment. This guide walks you through installing the CLI, generating a new project, writing a simple counter program, running tests, and deploying — all without leaving your terminal. By the end you will have a working on-chain Solana program built with Quasar's zero-copy account model.
 
 ## Prerequisites
 
-Before you begin, you must have:
+Before you begin, make sure the following tools are installed:
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+- **Rust** — install via [rustup.rs](https://rustup.rs)
+- **Solana CLI** — install via the [Solana docs](https://docs.solana.com/cli/install-solana-cli-tools); required for `quasar deploy` and local validator testing
+- **Cargo** — bundled with Rust; used to install and build the CLI
 
-## Get started
+## Steps
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  ### Install the Quasar CLI
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  Install directly from the repository source:
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+  ```bash
+  cargo install --path cli
+  ```
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
+  Verify the installation:
+
+  ```bash
+  quasar --version
+  ```
+
+  The CLI command summary is always available:
+
+  ```bash
+  quasar --help
+  ```
+
+  <Tip>
+    The CLI saves your choices (toolchain, test framework, template) the first time you run `quasar init`. Subsequent projects skip the prompts when you pass `--yes`.
+  </Tip>
+
+  ### Scaffold a New Project
+
+  Create a new Quasar project with the interactive scaffolder:
+
+  ```bash
+  quasar init my-program
+  ```
+
+  The CLI will prompt you to choose:
+
+  - **Toolchain**: `solana` (uses `cargo build-sbf`) or `upstream` (uses `cargo +nightly build-bpf`)
+  - **Test language**: `none`, `rust`, or `typescript`
+  - **Rust test framework** (if Rust): `quasar-svm` or `mollusk`
+  - **TypeScript SDK** (if TypeScript): `kit` or `web3.js`
+  - **Template**: `minimal` (instruction file only) or `full` (state, errors, and instruction files)
+
+  To skip the interactive prompts and use flags directly:
+
+  ```bash
+  quasar init my-program \
+    --yes \
+    --template minimal \
+    --test-language rust \
+    --rust-framework quasar-svm \
+    --toolchain solana
+  ```
+
+  | Flag | Options | Description |
+  |------|---------|-------------|
+  | `--template` | `minimal`, `full` | Amount of boilerplate to generate |
+  | `--test-language` | `none`, `rust`, `typescript` | Test harness language |
+  | `--rust-framework` | `quasar-svm`, `mollusk` | Rust test framework (when `--test-language rust`) |
+  | `--ts-sdk` | `kit`, `web3.js` | TypeScript SDK (when `--test-language typescript`) |
+  | `--toolchain` | `solana`, `upstream` | BPF build toolchain |
+  | `--no-git` | — | Skip `git init` and the initial commit |
+  | `--yes` / `-y` | — | Skip all prompts; requires `NAME` as positional argument |
+
+  Once scaffolding completes, change into the project directory:
+
+  ```bash
+  cd my-program
+  ```
+
+  ### Write Your Program
+
+  Open `src/lib.rs` (or the generated instruction file) and replace the placeholder with a counter program. The example below is the canonical Quasar "Hello, World":
+
+  ```rust
+  use quasar_lang::prelude::*;
+
+  declare_id!("22222222222222222222222222222222222222222222");
+
+  // Define on-chain account state.
+  // discriminator = 1 is a developer-chosen byte prefix.
+  #[account(discriminator = 1)]
+  pub struct Counter {
+      pub authority: Address,
+      pub count: u64,
+  }
+
+  // Declare the accounts required by the `increment` instruction.
+  #[derive(Accounts)]
+  pub struct Increment<'info> {
+      #[account(has_one = authority)]
+      pub counter: &'info mut Account<Counter>,
+      pub authority: &'info Signer,
+  }
+
+  // Group all instruction handlers under #[program].
+  #[program]
+  mod counter_program {
+      use super::*;
+
+      // discriminator = 0 is the byte prefix for this instruction.
+      #[instruction(discriminator = 0)]
+      pub fn increment(ctx: Ctx<Increment>) -> Result<(), ProgramError> {
+          ctx.accounts.counter.count += 1;
+          Ok(())
+      }
+  }
+  ```
+
+  **What each part does:**
+
+  - **`declare_id!`** — sets the program address that `#[program]` will check at runtime. Run `quasar keys sync` to keep this in sync with your deploy keypair.
+  - **`#[account(discriminator = 1)]`** — generates the `#[repr(C)]` zero-copy companion for `Counter` and tags it with discriminator byte `1`. The framework rejects any account whose first byte is not `1`.
+  - **`#[derive(Accounts)]`** on `Increment` — generates `parse_accounts` code that walks the SVM input buffer, validates signer and writable flags, checks the `has_one = authority` constraint, and pointer-casts the `counter` data without copying.
+  - **`#[program]`** — wraps the module in the program entrypoint, generates the `dispatch!` match on the instruction discriminator, and wires each `#[instruction]` function to its byte prefix.
+  - **`#[instruction(discriminator = 0)]`** — registers `increment` as handler `[0]`. The runtime routes any instruction whose first byte is `0` to this function.
+  - **`Ctx<Increment>`** — the parsed instruction context; `ctx.accounts` gives you the validated, zero-copy account struct ready to use.
+
+  <Info>
+    The `has_one = authority` constraint verifies that `counter.authority == authority.key()` at validation time — before your instruction body runs.
+  </Info>
+
+  ### Build the Program
+
+  Compile the program to a `.so` BPF binary:
+
+  ```bash
+  quasar build
+  ```
+
+  Additional build flags:
+
+  ```bash
+  # Emit debug symbols (required for quasar profile and quasar dump --source)
+  quasar build --debug
+
+  # Rebuild automatically whenever src/ changes
+  quasar build --watch
+
+  # Enable optional Cargo features
+  quasar build --features my-feature
+  ```
+
+  The compiled binary lands in `target/deploy/<crate-name>.so`.
+
+  ### Run the Tests
+
+  ```bash
+  quasar test
+  ```
+
+  Useful test flags:
+
+  ```bash
+  # Only run tests whose name contains "increment"
+  quasar test --filter increment
+
+  # Show stdout from the test binary
+  quasar test --show-output
+
+  # Re-run tests on every src/ change
+  quasar test --watch
+
+  # Skip rebuilding (use existing binary)
+  quasar test --no-build
+  ```
+
+  <Tip>
+    `quasar test` builds the program before running tests by default. Pass `--no-build` to skip the build step when you know the binary is already up to date.
+  </Tip>
+
+  ### Deploy to a Cluster
+
+  Deploy to the cluster configured in your Solana CLI (`solana config get`):
+
+  ```bash
+  quasar deploy
+  ```
+
+  Override the target cluster or keypair:
+
+  ```bash
+  # Deploy to devnet
+  quasar deploy --url https://api.devnet.solana.com
+
+  # Use a specific payer keypair
+  quasar deploy --keypair ~/.config/solana/devnet-payer.json
+
+  # Deploy without rebuilding first
+  quasar deploy --skip-build
+  ```
+
+  After deployment, sync your `declare_id!` with the on-chain address:
+
+  ```bash
+  quasar keys sync
+  ```
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Other Useful CLI Commands
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+Once your project is running, the CLI offers several additional tools:
+
+```bash
+# Add a new instruction handler, state account, or error enum
+quasar add --instruction transfer
+quasar add --state vault
+quasar add --error insufficient-funds
+
+# Generate the program IDL JSON
+quasar idl ./
+
+# Generate client code from the IDL
+quasar client target/idl/my_program.json --lang typescript
+
+# Measure compute-unit usage with a flamegraph
+quasar profile
+
+# Dump sBPF assembly for a specific function
+quasar dump --function increment
+
+# Remove build artifacts
+quasar clean
+quasar clean --all   # also runs cargo clean
+```
+
+## What's Next
+
+<CardGroup cols={2}>
+  <Card title="Core Concepts" icon="book-open" href="/concepts">
+    Learn how Quasar's zero-copy model works under the hood: the SVM input buffer, `repr(C)` layouts, discriminators, and the bump cache.
+  </Card>
+  <Card title="Accounts Reference" icon="file-code" href="/core/accounts">
+    Full documentation for `Account<T>`, `Signer`, `UncheckedAccount`, `Program<T>`, `InterfaceAccount<T>`, and every other account type.
+  </Card>
+</CardGroup>

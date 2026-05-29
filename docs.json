@@ -1,72 +1,93 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Quasar",
+  "theme": "luma",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#83abd2",
+    "light": "#242429",
+    "dark": "#d2d4da"
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
+  "favicon": "https://media.brand.dev/0bb004cf-87a6-4b27-8331-2abb18d6bf4d.png",
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "https://media.brand.dev/b80c0279-7e00-46de-97e2-32dbf7f72dec.webp",
+    "dark": "https://media.brand.dev/b80c0279-7e00-46de-97e2-32dbf7f72dec.webp"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "type": "github",
+      "href": "https://github.com/blueshift-gg/quasar"
     }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/blueshift-gg/quasar"
     }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "concepts"
+            ]
+          },
+          {
+            "group": "Core Framework",
+            "pages": [
+              "core/accounts",
+              "core/instructions",
+              "core/program",
+              "core/pdas",
+              "core/cpi",
+              "core/events",
+              "core/errors"
+            ]
+          },
+          {
+            "group": "Account Types",
+            "pages": [
+              "accounts/account",
+              "accounts/signer",
+              "accounts/program",
+              "accounts/sysvar",
+              "accounts/unchecked",
+              "accounts/remaining",
+              "accounts/migration"
+            ]
+          },
+          {
+            "group": "SPL Integration",
+            "pages": [
+              "spl/overview",
+              "spl/token",
+              "spl/token-2022"
+            ]
+          },
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "cli/overview",
+              "cli/init",
+              "cli/build-test-deploy",
+              "cli/profile-dump",
+              "cli/idl-client"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/counter",
+              "examples/escrow",
+              "examples/vault"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

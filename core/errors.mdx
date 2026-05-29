@@ -1,0 +1,162 @@
+---
+title: "Error Handling with #[error_code] and QuasarError"
+sidebarTitle: "Errors"
+description: "Define typed program errors with the #[error_code] attribute and use Quasar's built-in QuasarError variants for constraint violations, PDA mismatches, and more."
+---
+
+Quasar programs express failures through typed error enums that convert to `ProgramError::Custom(N)` at the ABI boundary. The framework reserves error codes 3000–5999 for built-in `QuasarError` variants and leaves 6000 and above for program-specific errors defined with `#[error_code]`.
+
+## `#[error_code]` — Program-Specific Errors
+
+Annotate an enum with `#[error_code]` to generate `From<MyError> for ProgramError` and `TryFrom<u32> for MyError` conversions. Variants are numbered starting from their explicit discriminant (or continuing from the previous one):
+
+```rust
+use quasar_lang::prelude::*;
+
+#[error_code]
+pub enum MyError {
+    Unauthorized,       // → ProgramError::Custom(6000)
+    InvalidAmount,      // → ProgramError::Custom(6001)
+    Overflow,           // → ProgramError::Custom(6002)
+}
+```
+
+You can set an explicit starting value:
+
+```rust
+#[error_code]
+pub enum VaultError {
+    Unauthorized = 6000,
+    DepositTooSmall,       // 6001
+    WithdrawExceedsBalance, // 6002
+}
+```
+
+Return a program error from any handler simply by using `.into()` or the `?` operator on an expression that produces `Result<_, MyError>`:
+
+```rust
+return Err(MyError::Unauthorized.into());
+```
+
+## `require!`, `require_eq!`, `require_keys_eq!`
+
+These macros provide concise early-return assertions. They evaluate to nothing on success and return an error on failure:
+
+```rust
+// require! — boolean condition
+require!(ctx.accounts.counter.authority == *ctx.accounts.signer.address(),
+         MyError::Unauthorized);
+
+// require_eq! — equality check (PartialEq)
+require_eq!(deposit_amount, expected_amount, MyError::InvalidAmount);
+
+// require_keys_eq! — address equality (four u64 word comparison, ~10 CU)
+require_keys_eq!(
+    *escrow.maker,
+    *maker.address(),
+    MyError::Unauthorized
+);
+```
+
+All three macros expand to an `if !condition { return Err(error.into()); }` expression and are valid in any function returning `Result<_, ProgramError>`.
+
+## Built-in `QuasarError` Variants
+
+`QuasarError` is defined in `quasar_lang::error` and covers every constraint and validation failure the framework can produce. All variants start at code 3000:
+
+| Variant | Code | When emitted |
+|---------|------|--------------|
+| `AccountNotInitialized` | 3000 | Account data is all zeros (discriminator check fails before any field access) |
+| `AccountAlreadyInitialized` | 3001 | `#[account(init)]` on an account already owned by the program |
+| `InvalidPda` | 3002 | `verify_canonical_program_address` succeeds but address doesn't match |
+| `InvalidSeeds` | 3003 | Seeds produce an on-curve point (not a valid PDA) or seed count exceeds 16 |
+| `ConstraintViolation` | 3004 | `#[account(constraint = ...)]` expression evaluated to false |
+| `HasOneMismatch` | 3005 | `#[account(has_one = ...)]` field doesn't match the other account's address |
+| `InvalidDiscriminator` | 3006 | Account discriminator bytes don't match the expected value for the type |
+| `InsufficientSpace` | 3007 | Account data is too short for the declared `Space` |
+| `AccountNotRentExempt` | 3008 | Lamport balance is below the rent-exemption minimum |
+| `AccountOwnedByWrongProgram` | 3009 | Account owner doesn't match the expected program |
+| `AccountNotMutable` | 3010 | `#[account(mut)]` on an account not passed as writable |
+| `AccountNotSigner` | 3011 | `Signer` account not passed with the signer flag set |
+| `AddressMismatch` | 3012 | `#[account(address = ...)]` expression doesn't match the account's key |
+| `DynamicFieldTooLong` | 3013 | A `PodString` or `PodVec` field exceeds its declared maximum length |
+| `CompactWriterFieldNotSet` | 3014 | `set_inner` committed before every compact field was written |
+| `RemainingAccountsOverflow` | 3015 | More remaining accounts than the iterator buffer can hold |
+| `RemainingAccountDuplicate` | 3016 | A duplicate remaining-account entry could not be resolved |
+| `MissingReturnData` | 3017 | CPI completed without setting return data (`invoke_with_return` path) |
+| `ReturnDataFromWrongProgram` | 3018 | Return data was set by a different program than the one invoked |
+| `InvalidReturnData` | 3019 | Return data length doesn't match the expected fixed-size layout |
+
+These are emitted automatically by the framework during account parsing and constraint evaluation. You do not need to handle them in your program logic unless you want to wrap or rethrow them.
+
+## `ProgramError` vs `QuasarError`
+
+Both `QuasarError` and user `#[error_code]` enums convert to `ProgramError::Custom(N)` via `From`. The reverse conversion (`TryFrom<u32>`) is also generated so that client code can recover the typed variant from a transaction error:
+
+```rust
+// On-chain: typed → ProgramError
+let err: ProgramError = MyError::Unauthorized.into();
+// err == ProgramError::Custom(6000)
+
+// Off-chain client: u32 → typed
+let my_err = MyError::try_from(6000).unwrap();
+// my_err == MyError::Unauthorized
+```
+
+Solana's built-in `ProgramError` variants (not `Custom`) occupy codes 0–29. Quasar's `QuasarError` range starts at 3000, leaving codes 30–2999 unused. User `#[error_code]` enums conventionally start at 6000 to match Anchor's offset and leave room if the framework adds more built-in errors.
+
+<CardGroup cols={2}>
+  <Card title="Code range 0–29" icon="circle">
+    Solana built-in `ProgramError` variants (e.g. `MissingRequiredSignature`, `InsufficientFunds`, `AccountBorrowFailed`)
+  </Card>
+  <Card title="Code range 3000–5999" icon="shield">
+    Quasar built-in `QuasarError` variants — framework constraint failures
+  </Card>
+  <Card title="Code range 6000+" icon="user">
+    User-defined `#[error_code]` variants — program-specific business logic errors
+  </Card>
+  <Card title="Convention" icon="book">
+    Start your `#[error_code]` enum at the default offset. Do not overlap with the 3000–5999 range reserved for Quasar.
+  </Card>
+</CardGroup>
+
+## Complete Error Example
+
+A typical program defines its errors in a dedicated `errors.rs` module and imports it in `lib.rs`:
+
+```rust
+// src/errors.rs
+use quasar_lang::prelude::*;
+
+#[error_code]
+pub enum EscrowError {
+    /// The offered amount is zero.
+    ZeroDeposit,
+    /// The requested receive amount is zero.
+    ZeroReceive,
+    /// The maker's token account has insufficient balance.
+    InsufficientBalance,
+}
+```
+
+```rust
+// src/instructions/make.rs
+use crate::errors::EscrowError;
+use quasar_lang::prelude::*;
+
+impl Make {
+    pub fn validate_amounts(&self, deposit: u64, receive: u64) -> Result<(), ProgramError> {
+        require!(deposit > 0, EscrowError::ZeroDeposit);
+        require!(receive > 0, EscrowError::ZeroReceive);
+        require!(
+            self.maker_ta_a.amount() >= deposit,
+            EscrowError::InsufficientBalance
+        );
+        Ok(())
+    }
+}
+```
+
+<Note>
+Doc comments on `#[error_code]` variants are captured in the program's IDL. Add `///` comments to every variant so that client SDK consumers get human-readable error messages without having to look up numeric codes.
+</Note>

@@ -1,0 +1,124 @@
+{
+  "projectType": "framework",
+  "projectName": "Quasar",
+  "projectDescription": "A zero-copy, zero-allocation Solana program framework that pointer-casts account data directly from the SVM input buffer for near-hand-written compute unit efficiency.",
+  "theme": "luma",
+  "primaryColor": "#83abd2",
+  "lightColor": "#242429",
+  "darkColor": "#d2d4da",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "concepts"
+            ]
+          },
+          {
+            "group": "Core Framework",
+            "pages": [
+              "core/accounts",
+              "core/instructions",
+              "core/program",
+              "core/pdas",
+              "core/cpi",
+              "core/events",
+              "core/errors"
+            ]
+          },
+          {
+            "group": "Account Types",
+            "pages": [
+              "accounts/account",
+              "accounts/signer",
+              "accounts/program",
+              "accounts/sysvar",
+              "accounts/unchecked",
+              "accounts/remaining",
+              "accounts/migration"
+            ]
+          },
+          {
+            "group": "SPL Integration",
+            "pages": [
+              "spl/overview",
+              "spl/token",
+              "spl/token-2022"
+            ]
+          },
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "cli/overview",
+              "cli/init",
+              "cli/build-test-deploy",
+              "cli/profile-dump",
+              "cli/idl-client"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/counter",
+              "examples/escrow",
+              "examples/vault"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Zero-copy account access via pointer cast directly from the SVM input buffer — no deserialization, no heap allocation",
+    "Anchor-compatible syntax: #[program], #[account], #[derive(Accounts)] macros",
+    "Const-generic CPI builder with stack-allocated account arrays",
+    "Optimized PDA derivation using sol_sha256 + sol_curve_validate_point (~544 CU vs ~1,500 CU)",
+    "Dual event emission: log-based (~100 CU) and spoofing-resistant self-CPI (~1,000 CU)",
+    "no_std framework — compiles to near-hand-written sBPF efficiency",
+    "Static CU profiler with flamegraph output (quasar-profile)",
+    "SPL Token and Token-2022 zero-copy account types and CPI builders",
+    "Kani model-checking harnesses for formal verification of unsafe code",
+    "Upgrade-safety linter with quasar.lock.json surface diffing",
+    "Multi-language client code generation from IDL (TypeScript, Python, Go)"
+  ],
+  "publicApiSurface": [
+    "#[program] — marks a module as the program entrypoint, generates dispatch! router",
+    "#[account(discriminator = N)] — defines an on-chain account type with discriminator",
+    "#[derive(Accounts)] — derives account parsing, validation, and bump extraction",
+    "#[instruction(discriminator = N)] — marks an instruction handler with its discriminator",
+    "#[event] — defines an on-chain event type for log-based or self-CPI emission",
+    "#[error_code] — defines a program error enum with typed variants",
+    "Account<T> — zero-copy wrapper for program-owned data accounts",
+    "Signer — account wrapper validating is_signer flag",
+    "Program<T> — executable program account wrapper with address validation",
+    "Sysvar<T> — sysvar account wrapper (Clock, Rent)",
+    "UncheckedAccount — passthrough unvalidated account wrapper",
+    "Migration<From, To> — typed on-chain account migration wrapper",
+    "Remaining / RemainingAccounts — zero-allocation trailing accounts iterator",
+    "Ctx<T> — parsed instruction context with typed accounts and PDA bumps",
+    "CtxWithRemaining<T> — Ctx variant exposing remaining accounts region",
+    "CpiCall — const-generic stack-allocated CPI builder",
+    "CpiDynamic — variable-length CPI builder within compile-time capacity bounds",
+    "emit!() — log-based event emission via sol_log_data (~100 CU)",
+    "emit_cpi!() — spoofing-resistant self-CPI event emission (~1,000 CU)",
+    "require! / require_eq! / require_keys_eq! — constraint assertion macros",
+    "declare_program!() / declare_id!() — program ID declaration macros",
+    "PodU8/U16/U32/U64/U128/I16/I32/I64/I128/Bool/String/Vec — alignment-1 pod types",
+    "quasar init — scaffold a new Quasar project",
+    "quasar add — add instructions, state, errors to existing project",
+    "quasar build — compile the on-chain program",
+    "quasar test — run the test suite",
+    "quasar deploy — deploy program to a cluster",
+    "quasar profile — measure compute-unit usage with flamegraph",
+    "quasar lint — audit program surface for upgrade-safety issues",
+    "quasar idl — generate IDL from program crate",
+    "quasar client — generate client code from IDL",
+    "quasar dump — disassemble sBPF assembly",
+    "quasar keys — manage program keypair"
+  ]
+}

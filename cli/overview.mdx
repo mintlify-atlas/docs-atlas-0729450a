@@ -1,0 +1,120 @@
+---
+title: "Quasar CLI: Build, Test, and Deploy Solana Programs"
+sidebarTitle: "Overview"
+description: "The quasar CLI provides commands for scaffolding, building, testing, deploying, profiling, and linting Quasar Solana programs. Install with cargo install."
+---
+
+The `quasar` CLI is the primary tool for working with Quasar Solana programs. It wraps every stage of your development workflow — from scaffolding a new project to deploying a compiled binary on-chain — into a single, consistent interface. Every command is designed around the zero-copy, zero-allocation design philosophy of the framework: fast to run, minimal in output, and predictable in behavior.
+
+## Installation
+
+Clone the repository and install from the `cli` crate with Cargo:
+
+```bash
+git clone https://github.com/blueshift-gg/quasar
+cd quasar
+cargo install --path cli
+```
+
+After installation, verify it is available:
+
+```bash
+quasar --version
+```
+
+## Available Commands
+
+All commands follow the pattern `quasar <command> [options]`. Run `quasar <command> --help` to see the full flag list for any individual command.
+
+| Command       | Description                                              |
+|---------------|----------------------------------------------------------|
+| `init`        | Scaffold a new Quasar project                            |
+| `add`         | Add instructions, state accounts, or error enums        |
+| `build`       | Compile the on-chain program to a `.so` binary           |
+| `test`        | Run the test suite (Rust or TypeScript)                  |
+| `deploy`      | Deploy the program to a Solana cluster                   |
+| `clean`       | Remove build artifacts                                   |
+| `config`      | Read and write global CLI settings                       |
+| `idl`         | Generate the program IDL from a crate                    |
+| `client`      | Generate TypeScript, Python, or Go client code from IDL  |
+| `lint`        | Audit the program surface for upgrade-safety issues      |
+| `profile`     | Measure per-function compute-unit usage                  |
+| `dump`        | Disassemble sBPF bytecode                                |
+| `keys`        | Manage the program keypair                               |
+| `completions` | Generate shell completion scripts                        |
+
+## Global Options
+
+| Flag              | Description              |
+|-------------------|--------------------------|
+| `-h`, `--help`    | Print help for the CLI or any subcommand |
+| `-V`, `--version` | Print the installed version              |
+
+To get detailed help on any command, pass `--help` after the command name:
+
+```bash
+quasar build --help
+quasar deploy --help
+quasar profile --help
+```
+
+## Shell Completions
+
+The `completions` subcommand generates shell completion scripts for bash, zsh, fish, and PowerShell. Pipe the output to the appropriate location for your shell:
+
+```bash
+# Bash
+quasar completions bash > ~/.bash_completion.d/quasar
+
+# Zsh
+quasar completions zsh > ~/.zfunc/_quasar
+
+# Fish
+quasar completions fish > ~/.config/fish/completions/quasar.fish
+
+# PowerShell
+quasar completions powershell > quasar.ps1
+```
+
+After adding the completion file, restart your shell or source the appropriate configuration file to activate completions.
+
+## Inspecting Global Settings
+
+The CLI maintains a global configuration file at `~/.quasar/config.toml` that stores your default toolchain, test framework, template preferences, and UI settings. Print all current values with:
+
+```bash
+quasar config list
+```
+
+To read a single key:
+
+```bash
+quasar config get defaults.toolchain
+```
+
+To change a value:
+
+```bash
+quasar config set defaults.toolchain solana
+```
+
+<Note>
+Settings saved by `quasar config` become the defaults for `quasar init` prompts. You can override any value at the command line with the corresponding flag.
+</Note>
+
+## CLI Sub-pages
+
+<CardGroup cols={2}>
+  <Card title="init & add" icon="folder-plus" href="/cli/init">
+    Scaffold a new project, add instructions, state, and errors, manage keypairs and config.
+  </Card>
+  <Card title="Build, Test, Deploy" icon="rocket" href="/cli/build-test-deploy">
+    Compile your program, run tests, and deploy to devnet or mainnet.
+  </Card>
+  <Card title="Profile & Dump" icon="chart-bar" href="/cli/profile-dump">
+    Measure compute-unit usage and disassemble sBPF instructions.
+  </Card>
+  <Card title="IDL & Client" icon="code" href="/cli/idl-client">
+    Extract the program IDL and generate TypeScript, Python, or Go client code.
+  </Card>
+</CardGroup>
